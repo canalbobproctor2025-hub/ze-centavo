@@ -1,0 +1,48 @@
+# Uso manual: postar agora, verificar, simular ou ver o status. A postagem automática é o relogio.yml.
+name: Postar Reel
+
+on:
+  # A postagem automática é o relogio.yml (posta na hora exata). Este fica só para uso manual.
+  workflow_dispatch:
+    inputs:
+      acao:
+        description: "O que fazer"
+        type: choice
+        options: [postar, agendado, verificar, simular, status]
+        default: postar
+
+concurrency:
+  group: postar
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  postar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TZ: America/Sao_Paulo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Postar
+        run: python scripts/postar_ig.py ${{ github.event.inputs.acao || 'agendado' }}
+        env:
+          IG_NUVEM: "1"
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          GH_TOKEN: ${{ github.token }}
+      - name: Salvar o registro
+        if: always()
+        run: |
+          git config user.name "postagem-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add postagem/postados.json postagem/log.txt
+          git commit -m "postagem: registro $(date '+%d/%m %H:%M')" || exit 0
+          git pull --rebase
+          git push

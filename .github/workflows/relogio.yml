@@ -1,0 +1,42 @@
+# Relógio da postagem: fica acordado e posta na hora exata (HORARIOS, horário de Brasília).
+# Repositório público = minutos do Actions grátis e sem limite. Ver scripts/relogio.py.
+name: Relógio da postagem
+
+on:
+  workflow_dispatch:        # ligar na mão (e o próprio relógio se religa a cada ~5h30)
+  # DESLIGADO ate haver videos aprovados na fila: tirar o "#" das duas linhas abaixo para ligar
+  # schedule:
+  #   - cron: "23 * * * *"    # reserva: se o relógio parar, um destes o religa (fica na fila se já estiver rodando)
+
+concurrency:
+  group: relogio            # só 1 relógio por vez; os disparos extras esperam na fila
+  cancel-in-progress: false
+
+permissions:
+  contents: write           # salvar postados.json / log.txt
+  actions: write            # religar a si mesmo
+
+jobs:
+  relogio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      TZ: America/Sao_Paulo
+      IG_NUVEM: "1"
+      IG_MODO: facebook
+      # HORARIOS: "08:00,11:30,14:00,18:00,21:00"   # descomente para mudar os horários
+      # COMECA_EM: "2026-12-26T08:00"   # lancamento: horarios anteriores nao sao recuperados
+      IG_TOKEN: ${{ secrets.IG_TOKEN }}
+      IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Relógio
+        run: |
+          git config user.name "postagem-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python scripts/relogio.py

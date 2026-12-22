@@ -1,0 +1,16 @@
+# Repositório público: só entra o que está liberado abaixo
+/*
+!/.gitignore
+!/.github/
+!/scripts/
+!/postagem/
+/scripts/*
+!/scripts/postar_ig.py
+!/scripts/relogio.py
+!/scripts/copiar_token.py
+/postagem/*
+!/postagem/nuvem.json
+!/postagem/postados.json
+!/postagem/log.txt
+.env
+.env.*
